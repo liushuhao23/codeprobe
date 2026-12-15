@@ -2,6 +2,19 @@
 
 正式服务器的双入口部署见 [生产部署说明](deploy/productionDeployment.md)。下文配置只用于本机开发和验收。
 
+## 首次拉取配置清单（Git 忽略文件）
+
+仓库已忽略含密钥、本机路径或服务器地址的配置文件，新拉取代码后请按需参考模板在本地创建（切勿提交真实密钥）：
+
+| 本地文件 | 场景 | 模板与详细说明 |
+| --- | --- | --- |
+| `backend/.env` | **本地开发必填** | 复制 [backend/.env.example](backend/.env.example) 为 `backend/.env`；完整变量说明见 [后端配置说明](backend/readme.md) |
+| `backend/.alipay-sandbox.json` | 本地联调支付宝沙箱时必填（可选） | 不调试支付时在 `backend/.env` 设 `ALIPAY_ENABLED=0`；字段格式见 [后端配置说明](backend/readme.md) |
+| `deploy/.envDeploy` | 仅本机执行一键公网发布时需要 | 复制 [deploy/envDeploy.example](deploy/envDeploy.example) 为 `deploy/.envDeploy`，填入 `DEPLOY_KEY_FILE`、`DEPLOY_SERVER_IP`、`DEPLOY_SERVER_USER`、`DEPLOY_SSH_FINGERPRINT` |
+| `/opt/codeprobe/.envProd` | 仅生产服务器部署时需要 | 服务器端创建并设权限 `600`，参考 [deploy/envProd.example](deploy/envProd.example) 与 [生产部署说明](deploy/productionDeployment.md) |
+
+用户端前端（`frontend/`）与运营管理端（`admin/`）**无需**手工创建 `.env` 文件，安装依赖后即可直接启动；仅修改本地后端代理地址时，才需按需设置 `API_TARGET`（默认 `http://127.0.0.1:8000`）。
+
 ## 一键启动（推荐）
 
 Mac 开机并登录后，在项目根目录执行：
@@ -29,7 +42,7 @@ docker compose -f compose.yaml -f composeDev.yaml up -d --wait postgres
 
 ### 2. 启动后端
 
-尚未安装后端依赖时，先在后端目录运行 `uv sync --locked`。仅当还没有 `.env` 时，从后端目录把 `.env.example` 复制为 `.env`，填入开发数据库两个角色的密码；不要覆盖已有配置。`.env` 不提交、也不进入后端镜像。首次用本机方式启动或项目有新迁移时，在后端目录先执行以下命令。它们可重复运行，不必每次开发都执行：
+尚未安装后端依赖时，先在后端目录运行 `uv sync --locked`。仅当还没有 `.env` 时，从后端目录把 `.env.example` 复制为 `.env`，按 [后端配置说明](backend/readme.md) 填入开发数据库两个角色的密码及所需开关；不要覆盖已有配置。`.env` 不提交、也不进入后端镜像。首次用本机方式启动或项目有新迁移时，在后端目录先执行以下命令。它们可重复运行，不必每次开发都执行：
 
 ```sh
 uv run --locked --env-file .env python migrateBusiness.py
@@ -54,6 +67,23 @@ npm run dev
 打开 [本机首页](http://127.0.0.1:5173/)，或直接进入[登录页](http://127.0.0.1:5173/login)。Vite 会把 `/api` 转发到 `127.0.0.1:8000`，需要改后端地址时可设置前端的 `API_TARGET`。浏览器使用的地址必须与后端 `AUTH_APP_ORIGIN` 一致。不再开发时，在前后端各自终端按 `Ctrl+C`，数据库可以继续运行。
 
 日常开发访问 `5173`；`4173` 仅在启动整套容器验收时可用。同一浏览器访问两个入口时，同一主机的登录 Cookie 不按端口隔离。用默认 Compose 重新创建 PostgreSQL 容器会移除本机端口映射，需要保留时应继续带上开发覆盖配置。
+
+### 4. 启动运营后台（可选）
+
+如需本地调试独立运营后台，先在 `backend/` 目录初始化本地管理员账号（用户名可替换）：
+
+```sh
+cd backend
+uv run --locked --env-file .env python createAdmin.py siteAdmin
+```
+
+再启动管理端开发服务（默认监听 `http://127.0.0.1:5174`，代理 `/api` 到 `127.0.0.1:8000`）：
+
+```sh
+cd admin
+npm ci
+npm run dev
+```
 
 ## 整套容器启动与验收
 
