@@ -1,0 +1,5 @@
+# 仅供本机开发使用，复用默认 Compose 的数据库卷。
+services:
+  postgres:
+    ports:
+      - "127.0.0.1:15432:5432"

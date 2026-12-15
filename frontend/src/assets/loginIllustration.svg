@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="loginMock" viewBox="0 0 360 300" fill="none">
+            <defs>
+              <linearGradient id="loginWin" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#ffffff"/>
+                <stop offset="1" stop-color="#f7f7fa"/>
+              </linearGradient>
+              <linearGradient id="loginAccent" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#0071e3"/>
+                <stop offset="1" stop-color="#2f9bff"/>
+              </linearGradient>
+            </defs>
+            <circle cx="182" cy="150" r="132" fill="url(#loginAccent)" opacity=".08"/>
+            <circle cx="292" cy="70" r="34" fill="url(#loginAccent)" opacity=".1"/>
+            <rect x="44" y="30" width="272" height="240" rx="26" fill="url(#loginWin)" stroke="#e6e6eb" stroke-width="1.2"/>
+            <circle cx="78" cy="66" r="11" fill="url(#loginAccent)"/>
+            <path d="M73 66.5l3.4 3.4 6-6.6" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="98" y="60" width="84" height="9" rx="4.5" fill="#d8d8dc"/>
+            <rect x="98" y="74" width="52" height="7" rx="3.5" fill="#ececf0"/>
+            <rect x="66" y="100" width="228" height="42" rx="13" fill="#f2f2f5"/>
+            <circle cx="92" cy="121" r="7" fill="#d8d8dc"/>
+            <rect x="110" y="117" width="104" height="8" rx="4" fill="#d0d0d6"/>
+            <rect x="66" y="152" width="228" height="42" rx="13" fill="#f2f2f5"/>
+            <rect x="83" y="171" width="7" height="7" rx="2" fill="#c7c7cc"/>
+            <rect x="110" y="169" width="86" height="8" rx="4" fill="#d0d0d6"/>
+            <rect x="66" y="208" width="228" height="42" rx="21" fill="url(#loginAccent)"/>
+            <rect x="140" y="225" width="44" height="8" rx="4" fill="#ffffff" opacity=".9"/>
+            <path d="M192 229l4 4 7-8" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <rect x="94" y="266" width="52" height="8" rx="4" fill="#e2e2e8"/>
+            <rect x="152" y="266" width="76" height="8" rx="4" fill="#eaf2fd"/>
+          </svg>

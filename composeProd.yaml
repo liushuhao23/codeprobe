@@ -1,0 +1,100 @@
+name: codeprobeprod
+
+services:
+  postgres:
+    build:
+      context: ./deploy
+      dockerfile: DockerfilePostgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: codeprobe
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请设置生产数据库管理员密码}
+      BUSINESS_DB_PASSWORD: ${BUSINESS_DB_PASSWORD:?请设置生产业务库角色密码}
+      CHECKPOINT_DB_PASSWORD: ${CHECKPOINT_DB_PASSWORD:?请设置生产检查点角色密码}
+    volumes:
+      - databaseData:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          PGPASSWORD="$$POSTGRES_PASSWORD" psql -h 127.0.0.1 -U postgres -d codeprobe -Atqc
+          "SELECT count(*) FROM pg_namespace WHERE nspname IN ('business', 'checkpoint')" | grep -qx 2
+      interval: 3s
+      timeout: 3s
+      retries: 30
+    networks: [data]
+
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      BUSINESS_DATABASE_URL: postgresql+psycopg://business:${BUSINESS_DB_PASSWORD}@postgres:5432/codeprobe
+      CHECKPOINT_DATABASE_URL: postgresql://checkpoint:${CHECKPOINT_DB_PASSWORD}@postgres:5432/codeprobe
+      AUTH_APP_ORIGIN: ${AUTH_APP_ORIGIN:-https://codeprode.cn}
+      ADMIN_APP_ORIGIN: ${ADMIN_APP_ORIGIN:-https://admin.codeprode.cn}
+      FORWARDED_ALLOW_IPS: 172.30.254.2
+      POINTS_QUOTE_SECRET: ${POINTS_QUOTE_SECRET:?请设置生产积分报价密钥}
+      PROJECT_PARSE_ENABLED: ${PROJECT_PARSE_ENABLED:-0}
+      SILICONFLOW_BASE_URL: ${SILICONFLOW_BASE_URL:-https://api.siliconflow.cn/v1}
+      PROJECT_PARSE_MODEL: ${PROJECT_PARSE_MODEL:-}
+      SILICONFLOW_API_KEY: ${SILICONFLOW_API_KEY:-}
+      ALIPAY_ENABLED: ${ALIPAY_ENABLED:-0}
+      ALIPAY_ENV: ${ALIPAY_ENV:-production}
+      ALIPAY_RETURN_URL: ${ALIPAY_RETURN_URL:-https://codeprode.cn/payments/alipay/return}
+      ALIPAY_NOTIFY_URL: ${ALIPAY_NOTIFY_URL:-https://codeprode.cn/api/v1/payments/alipay/notify}
+      ALIPAY_APP_ID: ${ALIPAY_APP_ID:-}
+      ALIPAY_APP_PRIVATE_KEY: ${ALIPAY_APP_PRIVATE_KEY:-}
+      ALIPAY_ALIPAY_PUBLIC_KEY: ${ALIPAY_ALIPAY_PUBLIC_KEY:-}
+      ALIPAY_SELLER_ID: ${ALIPAY_SELLER_ID:-}
+      ALIPAY_SELLER_EMAIL: ${ALIPAY_SELLER_EMAIL:-}
+      ALIPAY_GATEWAY_URL: ${ALIPAY_GATEWAY_URL:-https://openapi.alipay.com/gateway.do}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/m0/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [proxy, data]
+
+  admin:
+    build: ./admin
+    restart: unless-stopped
+    networks: [proxy]
+
+  gateway:
+    build:
+      context: ./frontend
+      dockerfile: DockerfileProd
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+      admin:
+        condition: service_started
+    ports:
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_HTTP_PORT:-80}:80"
+      - "${WEB_BIND_ADDRESS:-127.0.0.1}:${WEB_HTTPS_PORT:-443}:443"
+    volumes:
+      - type: bind
+        source: ${TLS_DIRECTORY:-/etc/codeprobe/tls}
+        target: /etc/nginx/tls
+        read_only: true
+        bind:
+          create_host_path: false
+    networks:
+      proxy:
+        ipv4_address: 172.30.254.2
+
+volumes:
+  databaseData:
+
+networks:
+  proxy:
+    ipam:
+      config:
+        - subnet: 172.30.254.0/28
+          ip_range: 172.30.254.8/29
+  data:
+    internal: true

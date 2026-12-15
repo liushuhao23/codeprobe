@@ -1,0 +1,62 @@
+body:has(.sitePage) {
+  margin: 0;
+  background: #fff;
+}
+
+.sitePage {
+  --siteText: #252932;
+  --siteMuted: #626975;
+  --siteAccent: #293f64;
+  --siteAccentHover: #1d2e4b;
+  --siteLine: #e0e3e8;
+  --siteControlBorder: #838b97;
+  --siteSoftHover: #f1f3f6;
+  --siteSurface: #f9fbff;
+  --siteDisabled: #e4e7ec;
+  --siteRadius: 8px;
+  --siteShadow: 0 4px 12px #293f6414;
+  --el-color-primary: var(--siteAccent);
+  box-sizing: border-box;
+  max-width: 1600px;
+  min-height: 100svh;
+  margin: auto;
+  padding: 40px 64px 24px;
+  display: flex;
+  flex-direction: column;
+  color-scheme: light;
+  color: var(--siteText);
+  font: 16px/1.6 "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.sitePage.productTheme {
+  --siteText: #1d1d1f;
+  --siteMuted: #626267;
+  --siteAccent: #0071e3;
+  --siteAccentHover: #0062c4;
+  --siteLine: #e1e1e6;
+  --siteSurface: #fbfbfd;
+  --siteSoftHover: #eaf2fd;
+  --siteRadius: 12px;
+  --siteShadow: 0 8px 22px #0071e326;
+}
+
+.siteGrid {
+  background-image: linear-gradient(#edf0f5 1px, transparent 1px),
+    linear-gradient(90deg, #edf0f5 1px, transparent 1px);
+  background-size: 40px 40px;
+  background-position: center;
+}
+
+.sitePage a:focus-visible,
+.sitePage .el-button:focus-visible {
+  outline: 2px solid var(--siteAccent);
+  outline-offset: 4px;
+}
+
+@media (max-width: 1024px) {
+  .sitePage { padding: 32px; }
+}
+
+@media (max-width: 767px) {
+  .sitePage { padding: 24px; }
+}

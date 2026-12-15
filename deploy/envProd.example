@@ -1,0 +1,32 @@
+# 复制为仓库根目录的 .envProd。三个数据库口令分别使用 openssl rand -hex 32 生成。
+POSTGRES_PASSWORD=
+BUSINESS_DB_PASSWORD=
+CHECKPOINT_DB_PASSWORD=
+POINTS_QUOTE_SECRET=
+
+# 配置模型名称与密钥后才能启用真实 AI 诊断。
+PROJECT_PARSE_ENABLED=0
+SILICONFLOW_BASE_URL=https://api.siliconflow.cn/v1
+PROJECT_PARSE_MODEL=
+SILICONFLOW_API_KEY=
+
+# 公网切流前仅监听回环地址；可使用 SSH 转发验收。
+WEB_BIND_ADDRESS=127.0.0.1
+WEB_HTTP_PORT=80
+WEB_HTTPS_PORT=443
+TLS_DIRECTORY=/etc/codeprobe/tls
+
+# 如需授权 HTTPS 内测入口，保留正式域名，以逗号追加各自的来源。
+# AUTH_APP_ORIGIN=https://codeprode.cn
+# ADMIN_APP_ORIGIN=https://admin.codeprode.cn
+
+# 支付宝正式网页收款（默认关闭，配置完正式商户密钥后再设为 1 开放）
+ALIPAY_ENABLED=0
+ALIPAY_ENV=production
+ALIPAY_RETURN_URL=https://codeprode.cn/payments/alipay/return
+ALIPAY_NOTIFY_URL=https://codeprode.cn/api/v1/payments/alipay/notify
+ALIPAY_APP_ID=
+ALIPAY_APP_PRIVATE_KEY=
+ALIPAY_ALIPAY_PUBLIC_KEY=
+ALIPAY_SELLER_ID=
+ALIPAY_SELLER_EMAIL=

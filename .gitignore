@@ -1,0 +1,11 @@
+.venv/
+/backend/.env
+/.envProd
+__pycache__/
+node_modules/
+dist/
+frontend/tests/test-results/
+frontend/tests/playwright-report/
+.DS_Store
+/deploy/.envDeploy
+/deploy/ipPreviewNginx.conf

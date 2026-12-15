@@ -1,0 +1,55 @@
+:root {
+  --adminBg: #f5f7fa;
+  --adminSurface: #ffffff;
+  --adminBorder: #e5e7eb;
+  --adminText: #0f172a;
+  --adminMuted: #64748b;
+  --adminBrand: #2563eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background: var(--adminBg);
+  color: var(--adminText);
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.adminCard {
+  background: var(--adminSurface);
+  border: 1px solid var(--adminBorder);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.adminPageHeader {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.adminPageTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--adminText);
+}
+
+.adminPageSub {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--adminMuted);
+}
+
+.numTabular {
+  font-variant-numeric: tabular-nums;
+}

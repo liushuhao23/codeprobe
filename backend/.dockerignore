@@ -1,0 +1,4 @@
+.venv
+.env
+.alipay-sandbox.*
+__pycache__

@@ -1,0 +1,48 @@
+services:
+  postgres:
+    image: postgres:17.6
+    environment:
+      POSTGRES_DB: codeprobe
+      POSTGRES_PASSWORD: postgresLocal
+    volumes:
+      - databaseData:/var/lib/postgresql/data
+      - ./initializeDatabase.sql:/docker-entrypoint-initdb.d/initializeDatabase.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d codeprobe"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  backend:
+    image: codeprobe-backend:m0
+    build: ./backend
+    environment:
+      BUSINESS_DATABASE_URL: postgresql+psycopg://business:businessLocal@postgres:5432/codeprobe
+      CHECKPOINT_DATABASE_URL: postgresql://checkpoint:checkpointLocal@postgres:5432/codeprobe
+      AUTH_APP_ORIGIN: ${AUTH_APP_ORIGIN:-http://127.0.0.1:4173}
+    command:
+      - sh
+      - -ec
+      - |
+        .venv/bin/python migrateBusiness.py
+        .venv/bin/python migrateCheckpoint.py
+        exec .venv/bin/uvicorn main:app --host 0.0.0.0 --port 8000
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/api/m0/health', timeout=2)"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:4173:4173"
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  databaseData:

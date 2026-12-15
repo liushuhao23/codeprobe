@@ -1,0 +1,60 @@
+.sitePage.projectWorkspace {
+  --workspaceInset: 28px;
+  max-width: none;
+  padding: 0;
+  background:
+    radial-gradient(60% 50% at 50% -10%, #0071e31a, transparent 72%),
+    radial-gradient(40% 44% at 92% 0%, #0071e30d, transparent 74%),
+    #f5f5f7;
+  background-size: 100% min(680px, 90vh);
+  background-repeat: no-repeat;
+}
+.projectWorkspace .workspaceWidth {
+  box-sizing: border-box;
+  width: min(100% - 48px, 1120px);
+  margin-inline: auto;
+}
+.projectWorkspace .workspaceHeader {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  backdrop-filter: blur(16px);
+}
+.projectWorkspace .workspaceMain { padding: 24px 0 44px; }
+.projectWorkspace .workspacePanel {
+  border-radius: 24px;
+  background: #ffffffe8;
+  box-shadow: 0 1px 2px #00000008, 0 22px 56px #0000000f;
+}
+.projectWorkspace .workspacePrimary.el-button {
+  min-height: 46px;
+  padding-inline: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(120deg, var(--siteAccent), #2196f3);
+  box-shadow: 0 8px 20px #0071e333;
+  color: white;
+  font-weight: 600;
+  text-decoration: none;
+}
+.projectWorkspace .workspacePrimary.el-button:hover { background: linear-gradient(120deg, var(--siteAccentHover), #1e88e5); }
+.projectWorkspace .workspacePrimary.el-button.is-disabled { opacity: .55; }
+.projectWorkspace .workspaceSkip {
+  position: absolute;
+  z-index: 3;
+  top: 8px;
+  left: 8px;
+  padding: 8px 12px;
+  background: white;
+  transform: translateY(-150%);
+}
+.projectWorkspace .workspaceSkip:focus { transform: none; }
+.projectWorkspace .workspaceState { padding: 32px 20px; text-align: center; color: var(--siteMuted); }
+.projectWorkspace .workspaceState h2 { margin: 0; color: var(--siteText); }
+.projectWorkspace .workspaceState .el-button { margin-top: 6px; }
+@media (max-width: 640px) {
+  .sitePage.projectWorkspace { --workspaceInset: 14px; }
+  .projectWorkspace .workspaceWidth { width: calc(100% - 28px); }
+  .projectWorkspace .workspaceMain { padding-top: 16px; }
+  .projectWorkspace .workspacePrimary.el-button { padding-inline: 14px; }
+}
