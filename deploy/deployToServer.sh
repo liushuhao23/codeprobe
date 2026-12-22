@@ -110,10 +110,22 @@ printf '打包本次发布的四个镜像。\n'
     shasum -a 256 images.tar.gz >images.sha256
 )
 
+# 上传成功后清理本机本次构建的发布镜像；清理失败仅提示，不阻断服务器发布。
+cleanupLocalImages() {
+    if (( ${#images[@]} == 0 )); then
+        return 0
+    fi
+    printf '清理本机本次构建的临时发布镜像。\n'
+    if ! docker image rm -- "${images[@]}" >/dev/null; then
+        printf '提示：本机临时发布镜像未能全部清理，可稍后手动删除：%s\n' "${images[*]}" >&2
+    fi
+}
+
 # 把参数统一转义给 rsync 解析，保持与前置 SSH 检查相同的身份校验。
 printf -v remoteShell '"%s" ' ssh "${sshArgs[@]}"
 printf '上传镜像归档和发布配置。\n'
 rsync -rt --rsh="$remoteShell" "$bundleDir/" "$server:$releaseDir/"
+cleanupLocalImages
 
 printf '上传完成，开始服务器公网发布。\n'
 ssh "${sshArgs[@]}" "$server" "bash '$releaseDir/deploy/deployOnServer.sh'"
